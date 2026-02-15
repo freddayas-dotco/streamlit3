@@ -63,17 +63,17 @@ if st.session_state.get("authentication_status"):
             with col:
                 st.image(img)
 
-    else:
-        # ===== PAS CONNECTÉ - AFFICHER LE FORMULAIRE =====
-        st.title("Connectez-vous pour voir mon application")
-        st.write("login : utilisateur")
-        st.write("password: utilisateurMDP")
-        
-        # Afficher le formulaire de connexion
-        authenticator.login()
-        
-        # Messages d'erreur/avertissement
-        if st.session_state.get("authentication_status") is False:
-            st.error("L'username ou le password est/sont incorrect")
-        elif st.session_state.get("authentication_status") is None:
-            st.warning('Les champs username et mot de passe doivent être remplis')
+else:
+    # ===== PAS CONNECTÉ - AFFICHER LE FORMULAIRE =====
+    st.title("Connectez-vous pour voir mon site")
+    st.write("login : utilisateur")
+    st.write("password: utilisateurMDP")
+    
+    # Afficher le formulaire de connexion
+    authenticator.login()
+    
+    # Messages d'erreur/avertissement
+    if st.session_state.get("authentication_status") is False:
+        st.error("L'username ou le password est/sont incorrect")
+    elif st.session_state.get("authentication_status") is None:
+        st.warning('Les champs username et mot de passe doivent être remplis')
