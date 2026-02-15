@@ -3,8 +3,6 @@ from streamlit_authenticator import Authenticate
 import pandas as pd
 from streamlit_option_menu import option_menu
 
-st.title("connectez-vous pour voir mon site")
-
 # Lecture du fichier CSV
 df_users = pd.read_csv('users.csv')
 
@@ -21,9 +19,6 @@ for index, row in df_users.iterrows():
         'role': row['role']
     }
 
-st.write("login : utilisateur ")
-st.write("password: utilisateurMDP")
-
 authenticator = Authenticate(
     lesDonneesDesComptes,
     "cookie name",
@@ -31,23 +26,19 @@ authenticator = Authenticate(
     30,
 )
 
-authenticator.login()
-
-if st.session_state["authentication_status"]:
+# Vérifier d'abord si l'utilisateur est connecté
+if st.session_state.get("authentication_status"):
+    # ===== UTILISATEUR CONNECTÉ =====
     # Sidebar avec message de bienvenue et déconnexion
     with st.sidebar:
         st.write(f"Bienvenue {st.session_state['name']}")
         authenticator.logout("Déconnexion")
-    # Importation du module
-
-
-    # Création du menu qui va afficher les choix qui se trouvent dans la variable options
+        
+        # Création du menu qui va afficher les choix
         selection = option_menu(
             menu_title=None,
             options = ["Accueil", "Photos"]
         )
-    # Menu de navigation dans la sidebar
-    
     
     # Page Accueil
     if selection == "Accueil":
@@ -58,29 +49,31 @@ if st.session_state["authentication_status"]:
     elif selection == "Photos":
         st.title("Bienvenue dans l'album de mon chat 🐱")
         
-        # Créer 3 colonnes pour afficher les images
-        col1, col2, col3 = st.columns(3)
-        
-        # Images de chats (remplacez par vos propres images si vous le souhaitez)
+        # Images de chats
         images_chat = [
             "https://cataas.com/cat?width=300&height=300",
             "https://cataas.com/cat?width=300&height=300&v=2",
             "https://cataas.com/cat?width=300&height=300&v=3"
         ]
         
-        # Afficher les images en 3 colonnes
-        for i, img_url in enumerate(images_chat):
-            if i % 3 == 0:
-                with col1:
-                    st.image(img_url)
-            elif i % 3 == 1:
-                with col2:
-                    st.image(img_url)
-            else:
-                with col3:
-                    st.image(img_url)
+        # Créer 3 colonnes et afficher les images
+        col1, col2, col3 = st.columns(3)
+        
+        for col, img in zip([col1, col2, col3], images_chat):
+            with col:
+                st.image(img)
 
-elif st.session_state["authentication_status"] is False:
-    st.error("L'username ou le password est/sont incorrect")
-elif st.session_state["authentication_status"] is None:
-    st.warning('Les champs username et mot de passe doivent être remplis')
+    else:
+        # ===== PAS CONNECTÉ - AFFICHER LE FORMULAIRE =====
+        st.title("Connectez-vous pour voir mon application")
+        st.write("login : utilisateur")
+        st.write("password: utilisateurMDP")
+        
+        # Afficher le formulaire de connexion
+        authenticator.login()
+        
+        # Messages d'erreur/avertissement
+        if st.session_state.get("authentication_status") is False:
+            st.error("L'username ou le password est/sont incorrect")
+        elif st.session_state.get("authentication_status") is None:
+            st.warning('Les champs username et mot de passe doivent être remplis')
